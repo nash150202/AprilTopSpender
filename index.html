@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>April Top Spender | Mighty Utan</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow+Condensed:wght@400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top:    #0ea5e9;
+    --sky-mid:    #38bdf8;
+    --sky-low:    #7dd3fc;
+    --horizon:    #bae6fd;
+    --sun:        #fbbf24;
+    --sun-glow:   #fde68a;
+    --ticket:     #ffffff;
+    --accent:     #f97316;
+    --hot-pink:   #ec4899;
+    --lime:       #84cc16;
+    --gold:       #fbbf24;
+    --navy:       #0c4a6e;
+    --cloud:      rgba(255,255,255,0.92);
+    --flame:      linear-gradient(135deg, #f97316, #ec4899, #a855f7);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--sky-top);
+    color: #fff;
+    overflow-x: hidden;
+    cursor: crosshair;
+    position: relative;
+    min-height: 100vh;
+  }
+
+  /* === SKY GRADIENT BACKGROUND === */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: linear-gradient(
+      180deg,
+      #0284c7 0%,
+      #0ea5e9 18%,
+      #38bdf8 38%,
+      #7dd3fc 58%,
+      #bae6fd 75%,
+      #e0f2fe 88%,
+      #f0f9ff 100%
+    );
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Sun radial glow */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(253,230,138,0.3) 30%, transparent 70%);
+    pointer-events: none; z-index: 0;
+    border-radius: 50%;
+  }
+
+  /* ============ CLOUDS ============ */
+  .clouds-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+
+  .cloud {
+    position: absolute;
+    background: var(--cloud);
+    border-radius: 50px;
+    box-shadow: 0 4px 20px rgba(255,255,255,0.6), inset 0 -4px 10px rgba(200,230,255,0.3);
+    filter: drop-shadow(0 6px 18px rgba(255,255,255,0.5));
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: var(--cloud);
+    border-radius: 50%;
+  }
+
+  /* Cloud 1 — large, slow */
+  .cloud-1 { width: 200px; height: 55px; top: 8%; animation: driftCloud1 28s linear infinite; }
+  .cloud-1::before { width: 90px; height: 80px; top: -44px; left: 30px; }
+  .cloud-1::after  { width: 65px; height: 60px; top: -32px; left: 90px; }
+
+  /* Cloud 2 — medium */
+  .cloud-2 { width: 140px; height: 40px; top: 18%; animation: driftCloud2 20s linear infinite; opacity: 0.88; }
+  .cloud-2::before { width: 65px; height: 58px; top: -32px; left: 20px; }
+  .cloud-2::after  { width: 48px; height: 44px; top: -24px; left: 65px; }
+
+  /* Cloud 3 — small, fast */
+  .cloud-3 { width: 100px; height: 30px; top: 28%; animation: driftCloud3 14s linear infinite; opacity: 0.75; }
+  .cloud-3::before { width: 46px; height: 42px; top: -24px; left: 14px; }
+  .cloud-3::after  { width: 34px; height: 30px; top: -16px; left: 46px; }
+
+  /* Cloud 4 — large, opposite side */
+  .cloud-4 { width: 180px; height: 50px; top: 12%; animation: driftCloud4 32s linear infinite; opacity: 0.82; }
+  .cloud-4::before { width: 80px; height: 70px; top: -40px; left: 25px; }
+  .cloud-4::after  { width: 58px; height: 52px; top: -28px; left: 80px; }
+
+  /* Cloud 5 */
+  .cloud-5 { width: 120px; height: 35px; top: 35%; animation: driftCloud5 18s linear infinite; opacity: 0.7; }
+  .cloud-5::before { width: 54px; height: 50px; top: -28px; left: 18px; }
+  .cloud-5::after  { width: 40px; height: 36px; top: -20px; left: 54px; }
+
+  /* Cloud 6 — very big poofy */
+  .cloud-6 { width: 240px; height: 65px; top: 5%; animation: driftCloud6 36s linear infinite; opacity: 0.78; }
+  .cloud-6::before { width: 110px; height: 95px; top: -54px; left: 35px; }
+  .cloud-6::after  { width: 80px; height: 72px; top: -40px; left: 110px; }
+
+  /* Cloud 7 — lower horizon */
+  .cloud-7 { width: 160px; height: 44px; top: 42%; animation: driftCloud7 22s linear infinite; opacity: 0.6; }
+  .cloud-7::before { width: 72px; height: 64px; top: -36px; left: 22px; }
+  .cloud-7::after  { width: 52px; height: 48px; top: -26px; left: 72px; }
+
+  @keyframes driftCloud1 {
+    0%   { left: -260px; }
+    100% { left: 110%; }
+  }
+  @keyframes driftCloud2 {
+    0%   { left: -190px; }
+    100% { left: 110%; }
+  }
+  @keyframes driftCloud3 {
+    0%   { left: 110%; }
+    100% { left: -160px; }
+  }
+  @keyframes driftCloud4 {
+    0%   { left: 110%; }
+    100% { left: -240px; }
+  }
+  @keyframes driftCloud5 {
+    0%   { left: -170px; }
+    100% { left: 110%; }
+  }
+  @keyframes driftCloud6 {
+    0%   { left: 110%; }
+    100% { left: -300px; }
+  }
+  @keyframes driftCloud7 {
+    0%   { left: -220px; }
+    100% { left: 110%; }
+  }
+
+  /* ===== FLYING AIRPLANE ===== */
+  .airplane-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+  .airplane {
+    position: absolute;
+    font-size: 2.2rem;
+    top: 22%;
+    animation: flyPlane 16s linear infinite;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+  }
+  @keyframes flyPlane {
+    0%   { left: -80px; transform: scaleX(1); opacity: 0; }
+    5%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { left: 110%; transform: scaleX(1); opacity: 0; }
+  }
+  .airplane-trail {
+    position: absolute;
+    top: calc(22% + 18px);
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), rgba(255,255,255,0.3), transparent);
+    animation: flyTrail 16s linear infinite;
+    border-radius: 4px;
+  }
+  @keyframes flyTrail {
+    0%   { left: -200px; width: 0; opacity: 0; }
+    5%   { opacity: 1; width: 80px; }
+    90%  { width: 180px; }
+    100% { left: 110%; width: 0; opacity: 0; }
+  }
+
+  /* ===== CONFETTI ===== */
+  .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+  .confetti-piece {
+    position: absolute; top: -40px; border-radius: 2px;
+    animation: confettiFall linear infinite; opacity: 0;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+    5%   { opacity: 0.85; }
+    90%  { opacity: 0.85; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(60px); opacity: 0; }
+  }
+
+  /* ===== CORNER DECORATIONS ===== */
+  .corner-deco { position: fixed; width: 70px; height: 70px; opacity: 0.35; pointer-events: none; z-index: 3; }
+  .corner-deco.tl { top: 0; left: 0;     border-top: 3px solid #fff; border-left: 3px solid #fff; }
+  .corner-deco.tr { top: 0; right: 0;    border-top: 3px solid var(--gold); border-right: 3px solid var(--gold); }
+  .corner-deco.bl { bottom: 60px; left: 0;  border-bottom: 3px solid var(--lime); border-left: 3px solid var(--lime); }
+  .corner-deco.br { bottom: 60px; right: 0; border-bottom: 3px solid var(--hot-pink); border-right: 3px solid var(--hot-pink); }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; padding: 70px 20px 50px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 4;
+  }
+
+  .logo-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 44px; animation: fadeSlideDown 0.6s ease forwards; }
+  .mighty-utan-logo {
+    font-family: 'Black Han Sans', sans-serif; font-size: 1.1rem; letter-spacing: 3px; text-transform: uppercase;
+    color: #fff; border: 1.5px solid rgba(255,255,255,0.7); padding: 6px 18px; border-radius: 6px;
+    background: rgba(255,255,255,0.18); text-shadow: 0 2px 8px rgba(0,100,200,0.3);
+    backdrop-filter: blur(6px);
+  }
+  .divider-dot { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 10px var(--gold); }
+  .presents-text { font-size: 0.8rem; letter-spacing: 4px; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+
+  /* GRAND PRIZE FLIGHT TICKET BANNER */
+  .prize-banner {
+    position: relative;
+    background: linear-gradient(135deg, #fff7ed, #fff, #fef3c7);
+    border-radius: 20px;
+    padding: 22px 40px 18px;
+    margin-bottom: 22px;
+    animation: fadeSlideDown 0.65s 0.05s ease both;
+    box-shadow: 0 12px 50px rgba(0,0,0,0.18), 0 0 0 2px rgba(255,215,0,0.5), 0 0 60px rgba(251,191,36,0.35);
+    display: flex; align-items: center; gap: 18px;
+    max-width: 650px; width: 100%;
+    overflow: hidden;
+  }
+  .prize-banner::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 18px,
+      rgba(251,191,36,0.07) 18px,
+      rgba(251,191,36,0.07) 20px
+    );
+    border-radius: 20px;
+    pointer-events: none;
+  }
+  /* Ticket notch effect */
+  .prize-banner::after {
+    content: '';
+    position: absolute;
+    right: 130px; top: -14px;
+    width: 28px; height: 28px;
+    background: var(--sky-mid);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255,215,0,0.4);
+  }
+  .ticket-notch-bottom {
+    position: absolute;
+    right: 130px; bottom: -14px;
+    width: 28px; height: 28px;
+    background: var(--sky-mid);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255,215,0,0.4);
+    z-index: 1;
+  }
+  .ticket-dash-line {
+    position: absolute;
+    right: 143px; top: 14px; bottom: 14px;
+    width: 2px;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(251,191,36,0.5) 0px, rgba(251,191,36,0.5) 8px,
+      transparent 8px, transparent 14px
+    );
+  }
+  .prize-icon-wrap {
+    font-size: 3rem;
+    animation: bounceIn 0.8s 0.3s cubic-bezier(.36,.07,.19,.97) both;
+    flex-shrink: 0;
+  }
+  @keyframes bounceIn {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    70%{ transform: scale(1.15) rotate(5deg); }
+    100%{ transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .prize-text-block { flex: 1; text-align: left; }
+  .prize-label {
+    font-size: 0.68rem; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--accent); font-weight: 800; font-family: 'Barlow Condensed', sans-serif;
+    margin-bottom: 2px;
+  }
+  .prize-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    color: var(--navy);
+    line-height: 1.1;
+    text-shadow: none;
+    letter-spacing: 1px;
+  }
+  .prize-sub {
+    font-size: 0.78rem; color: #64748b; letter-spacing: 2px; text-transform: uppercase;
+    margin-top: 4px; font-weight: 600;
+  }
+  .ticket-right {
+    flex-shrink: 0; text-align: center; padding-left: 24px;
+  }
+  .ticket-destination {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+    font-size: 1.8rem; color: var(--navy); letter-spacing: 2px;
+    line-height: 1;
+  }
+  .ticket-route { font-size: 0.7rem; color: #94a3b8; letter-spacing: 3px; text-transform: uppercase; }
+
+  /* MAIN BADGE */
+  .main-badge { position: relative; margin-bottom: 10px; animation: fadeSlideDown 0.7s 0.15s ease both; text-align: center; }
+  .main-badge-inner {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(2.6rem, 9vw, 5.5rem);
+    background: linear-gradient(135deg, #fff 0%, #fde68a 40%, #fff 80%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1; text-transform: uppercase;
+    filter: drop-shadow(0 4px 24px rgba(0,60,120,0.4));
+    letter-spacing: -1px;
+  }
+  .main-badge::before {
+    content: 'APRIL TOP SPENDER';
+    position: absolute; top: 4px; left: 0; right: 0;
+    font-family: 'Black Han Sans', sans-serif; font-size: clamp(2.6rem, 9vw, 5.5rem); line-height: 1; letter-spacing: -1px;
+    background: linear-gradient(135deg, rgba(14,165,233,0.6), rgba(249,115,22,0.4));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: blur(18px); opacity: 0.6; pointer-events: none;
+  }
+
+  .campaign-sub {
+    font-family: 'Barlow Condensed', sans-serif; font-size: clamp(1rem, 3vw, 1.5rem); font-weight: 900;
+    letter-spacing: 8px; text-transform: uppercase; color: var(--sun-glow); margin-bottom: 8px;
+    animation: fadeSlideDown 0.8s 0.2s ease both; text-shadow: 0 2px 16px rgba(251,191,36,0.6);
+  }
+
+  .month-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    padding: 6px 24px;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.95rem;
+    letter-spacing: 4px; text-transform: uppercase; 
+    margin-bottom: 10px;
+    animation: fadeSlideDown 0.9s 0.3s ease both;
+    box-shadow: 0 0 24px rgba(249,115,22,0.55);
+    color: #fff;
+  }
+
+  .cta-section { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: fadeSlideUp 1s 0.4s ease both; }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5);
+    padding: 6px 16px; border-radius: 20px;
+    font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: #fff; font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+  .live-dot { width: 7px; height: 7px; background: #4ade80; border-radius: 50%; animation: livePulse 1.2s ease-in-out infinite; }
+  @keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.8); }
+    50%       { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
+  }
+  .cta-desc { font-size: 1.1rem; color: rgba(255,255,255,0.85); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; text-align: center; }
+  .cta-desc span { color: var(--gold); text-shadow: 0 0 12px rgba(251,191,36,0.6); }
+  .cta-btn {
+    position: relative; display: inline-flex; align-items: center; gap: 14px;
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    color: #fff; text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900;
+    letter-spacing: 4px; text-transform: uppercase; padding: 18px 48px;
+    clip-path: polygon(16px 0%, 100% 0%, calc(100% - 16px) 100%, 0% 100%);
+    transition: all 0.2s ease; overflow: hidden;
+    box-shadow: 0 0 36px rgba(249,115,22,0.55);
+  }
+  .cta-btn::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); transition: left 0.4s ease;
+  }
+  .cta-btn:hover::before { left: 150%; }
+  .cta-btn:hover {
+    transform: scale(1.05) translateY(-3px);
+    box-shadow: 0 12px 44px rgba(249,115,22,0.6), 0 0 80px rgba(236,72,153,0.35);
+    background: linear-gradient(135deg, #fb923c, #f472b6);
+  }
+
+  /* ===== REMOVE AIRPLANE EMOJI BACKGROUND ===== */
+  .airplane-layer {
+  display: none !important;
+  }
+
+  /* ===== FEATURES STRIP ===== */
+  .features-strip {
+    position: relative; z-index: 4;
+    background: rgba(255,255,255,0.25);
+    border-top: 1px solid rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.5);
+    padding: 18px 0; overflow: hidden;
+    background: rgba(255,255,255,0.3);
+  }
+  .features-inner { display: flex; gap: 60px; animation: marquee 22s linear infinite; white-space: nowrap; width: max-content; }
+  .feature-item {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--navy);
+  }
+  .feature-item span { font-size: 1.3rem; }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* ===== INFO CARDS ===== */
+  .info-section {
+    position: relative; z-index: 4; max-width: 900px; margin: 0 auto; padding: 60px 20px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;
+  }
+  .info-card {
+    background: rgb(255, 255, 255);
+    border: 1.5px solid rgba(255,255,255,0.7);
+    padding: 28px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,80,160,0.12);
+  }
+  .info-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255,255,255,0.9);
+    box-shadow: 0 16px 48px rgba(0,80,160,0.2);
+  }
+  .info-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--hot-pink));
+  }
+  .card-icon { font-size: 2.2rem; margin-bottom: 12px; }
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 900;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--navy); margin-bottom: 8px;
+  }
+  .card-desc { font-size: 0.95rem; color: #1e3a5f; line-height: 1.6; font-weight: 600; }
+
+  /* ===== LEADERBOARD ===== */
+  .leaderboard-section { position: relative; z-index: 4; max-width: 1100px; margin: 15px auto 60px; padding: 0 20px; }
+  .leaderboard-panel {
+    background: rgba(255,255,255,0.35);
+    border: 2px solid rgba(255,255,255,0.7);
+    border-radius: 20px; padding: 25px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 70px rgba(0,80,160,0.2), 0 0 0 1px rgba(255,255,255,0.4);
+  }
+  .leaderboard-title { text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: var(--navy); margin-bottom: 10px; }
+  .leaderboard-subtitle { text-align: center; font-size: 0.9rem; color: #334155; margin-bottom: 20px; font-weight: 600; }
+  .leaderboard-frame-wrapper { border-radius: 12px; overflow: hidden; background: #fff; }
+  .leaderboard-frame { width: 100%; height: 750px; border: none; }
+  @media (max-width: 768px) {
+    .leaderboard-frame { transform: scale(0.85); transform-origin: top left; width: 118%; height: 1000px; }
+  }
+
+  @media (max-width: 768px) {
+  .confetti-container,
+  .sparkles-layer,
+  .clouds-layer,
+  .sun-wrap {
+    display: none !important;
+  }
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    position: relative; z-index: 4; text-align: center;
+    padding: 30px 20px; border-top: 1px solid rgb(0, 0, 0);
+    font-size: 0.75rem; color: rgba(0, 0, 0, 0.952); letter-spacing: 2px;
+  }
+  footer strong { color: #181717b8; }
+
+  /* ===== SPARKLES / STARS ===== */
+  .sparkles-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+  .sparkle {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    animation: sparklePop ease-in-out infinite;
+  }
+  @keyframes sparklePop {
+    0%, 100% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== Banner image ===== */
+  .promo-banner {
+  margin: 20px 0 30px;
+  display: flex;
+  justify-content: center;
+  animation: fadeSlideDown 1s 0.35s ease both;
+  }
+
+  .promo-banner img {
+  width: 100%;
+  max-width: 1200px;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  }
+
+  /* ===== SUN RAYS ===== */
+  .sun-wrap {
+    position: fixed; top: -60px; left: 50%; transform: translateX(-50%);
+    width: 220px; height: 220px;
+    pointer-events: none; z-index: 1;
+  }
+  .sun-core {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, #fef08a, #fbbf24);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 20px rgba(251,191,36,0.5), 0 0 80px 40px rgba(251,191,36,0.25);
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%, 100% { box-shadow: 0 0 40px 20px rgba(251,191,36,0.5), 0 0 80px 40px rgba(251,191,36,0.25); }
+    50% { box-shadow: 0 0 60px 30px rgba(251,191,36,0.7), 0 0 120px 60px rgba(251,191,36,0.35); }
+  }
+  .sun-ray {
+    position: absolute; top: 50%; left: 50%;
+    width: 3px; height: 55px;
+    background: linear-gradient(180deg, rgba(251,191,36,0.7), transparent);
+    border-radius: 4px;
+    transform-origin: top center;
+    animation: none;
+  }
+  @keyframes spinRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeSlideUp   { from { opacity: 0; transform: translateY(30px);  } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- SKY LAYERS -->
+<div class="clouds-layer">
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+  <div class="cloud cloud-4"></div>
+  <div class="cloud cloud-5"></div>
+  <div class="cloud cloud-6"></div>
+  <div class="cloud cloud-7"></div>
+</div>
+
+<!-- SUN -->
+<div class="sun-wrap">
+  <div class="sun-core"></div>
+</div>
+
+<!-- AIRPLANE -->
+<div class="airplane-layer">
+  <div class="airplane">✈️</div>
+  <div class="airplane-trail"></div>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- SPARKLES -->
+<div class="sparkles-layer" id="sparklesLayer"></div>
+
+<div class="corner-deco tl"></div>
+<div class="corner-deco tr"></div>
+<div class="corner-deco bl"></div>
+<div class="corner-deco br"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="logo-bar">
+    <div class="mighty-utan-logo">Mighty Utan</div>
+    <div class="divider-dot"></div>
+    <div class="presents-text">Presents</div>
+  </div>
+
+  <!-- GRAND PRIZE FLIGHT TICKET -->
+  <div class="prize-banner">
+    <div class="prize-icon-wrap">✈️</div>
+    <div class="prize-text-block">
+      <div class="prize-label">🏆 Grand Prize</div>
+      <div class="prize-title">Flight Ticket<br>Awaits You!</div>
+      <div class="prize-sub">✨ Win your dream holiday escape ✨</div>
+    </div>
+    <div class="ticket-dash-line"></div>
+    <div class="ticket-right">
+      <div class="ticket-destination">🌴<br>ANY<br>WHERE</div>
+      <div class="ticket-route">Your Dream</div>
+    </div>
+    <div class="ticket-notch-bottom"></div>
+  </div>
+
+  <div class="main-badge">
+    <div class="main-badge-inner">APRIL TOP SPENDER</div>
+  </div>
+
+  <div class="campaign-sub">Mighty Utan Rewards</div>
+
+  <div class="month-badge">✈️ April 2026 ✈️</div>
+
+  <div class="promo-banner">
+  <img src="https://whbdistributors.com/brands/mightyutan/April_top_spender/top_spender_april_image.png" alt="April Top Spender Banner">
+  </div>
+
+  <div class="cta-section">
+    <div class="live-badge"><div class="live-dot"></div> Live Rankings</div>
+    <div class="cta-desc">Spend more. Rank higher. <span>Win big.</span></div>
+    <a href="#leaderboard" class="cta-btn"><span>🏆</span> View Leaderboard <span>🌴</span></a>
+  </div>
+</section>
+
+<!-- FEATURES STRIP -->
+<div class="features-strip">
+  <div class="features-inner">
+    <div class="feature-item"><span>✈️</span> Flight Ticket Grand Prize</div>
+    <div class="feature-item"><span>🏆</span> Mighty Utan</div>
+    <div class="feature-item"><span>🌴</span> Holiday Getaway</div>
+    <div class="feature-item"><span>🚀</span> Live Rankings</div>
+    <div class="feature-item"><span>💎</span> Exclusive Prizes</div>
+    <div class="feature-item"><span>🎯</span> Spend &amp; Win</div>
+    <div class="feature-item"><span>🌅</span> April 2026</div>
+    <div class="feature-item"><span>✈️</span> Flight Ticket Grand Prize</div>
+    <div class="feature-item"><span>🏆</span> Mighty Utan</div>
+    <div class="feature-item"><span>🌴</span> Holiday Getaway</div>
+    <div class="feature-item"><span>🚀</span> Live Rankings</div>
+    <div class="feature-item"><span>💎</span> Exclusive Prizes</div>
+    <div class="feature-item"><span>🎯</span> Spend &amp; Win</div>
+    <div class="feature-item"><span>🌅</span> April 2026</div>
+  </div>
+</div>
+
+<!-- INFO CARDS -->
+<section class="info-section">
+  <div class="info-card">
+    <div class="card-icon">🛒</div>
+    <div class="card-title">How to Qualify</div>
+    <div class="card-desc">Purchase products from Mighty Utan throughout April 2026 to accumulate spending and climb the leaderboard.</div>
+  </div>
+  <div class="info-card">
+    <div class="card-icon">📅</div>
+    <div class="card-title">Campaign Period</div>
+    <div class="card-desc">April 1 – April 30, 2026. All qualifying purchases are tracked and updated live on the leaderboard below.</div>
+  </div>
+  <div class="info-card">
+    <div class="card-icon">✈️</div>
+    <div class="card-title">Grand Prize</div>
+    <div class="card-desc">Top spender wins a flight ticket for the ultimate holiday getaway! Plus exclusive collector sets and Mighty Utan recognition.</div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="leaderboard-section" id="leaderboard">
+  <div class="leaderboard-panel">
+    <div class="leaderboard-title">🏆 April Top Spender Leaderboard</div>
+    <div class="leaderboard-subtitle">Rankings updated in real-time • April 2026 • ✈️ Win a Flight Ticket!</div>
+    <div class="leaderboard-frame-wrapper">
+      <iframe class="leaderboard-frame" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vRpdtAWmU0qYonaHIfhUJ2H6d-eQwIzR4YyKjdou_Gd6vi2jNtUufKXeRMIOOpe_pnS_ZzugTGPQS_Z/pubhtml?gid=684627602&single=true" title="April Top Spender Leaderboard"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>MIGHTY UTAN</strong> &nbsp;•&nbsp; APRIL TOP SPENDER 2026 &nbsp;•&nbsp; ✈️ WIN A FLIGHT TICKET &nbsp;•&nbsp; ALL RIGHTS RESERVED
+</footer>
+
+<script>
+  // Colorful confetti with holiday colors
+  const confettiCols = ['#fbbf24','#f97316','#ec4899','#38bdf8','#84cc16','#a855f7','#fff'];
+  const cc = document.getElementById('confettiContainer');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div'); p.className = 'confetti-piece';
+    const c = confettiCols[Math.floor(Math.random()*confettiCols.length)];
+    const s = 5 + Math.random()*9;
+    const circ = Math.random() > 0.5;
+    p.style.cssText = `left:${Math.random()*100}%;width:${s}px;height:${s*(circ?1:.35+Math.random()*0.5)}px;background:${c};border-radius:${circ?'50%':'2px'};animation-delay:${Math.random()*12}s;animation-duration:${7+Math.random()*9}s;box-shadow:0 0 ${s}px ${c}88;`;
+    cc.appendChild(p);
+  }
+
+  // Sparkles / twinkling stars
+  const sl = document.getElementById('sparklesLayer');
+  const sparkleColors = ['#fbbf24','#fff','#38bdf8','#f97316','#84cc16','#ec4899'];
+  for (let i = 0; i < 10; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sparkle';
+    const c = sparkleColors[Math.floor(Math.random()*sparkleColors.length)];
+    const sz = 3 + Math.random()*7;
+    sp.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${sz}px; height:${sz}px;
+      background:${c};
+      box-shadow:0 0 ${sz*2}px ${c};
+      animation-delay:${Math.random()*6}s;
+      animation-duration:${2+Math.random()*4}s;
+    `;
+    sl.appendChild(sp);
+  }
+
+  // Additional small airplane passes at different heights
+  const alayer = document.querySelector('.airplane-layer');
+  const planes = [
+    { top: '55%', delay: '8s', dur: '22s', size: '1.4rem', dir: -1 },
+    { top: '70%', delay: '4s', dur: '26s', size: '1rem', dir: 1 }
+  ];
+  planes.forEach(pl => {
+    const a = document.createElement('div');
+    a.style.cssText = `
+      position:absolute; font-size:${pl.size}; top:${pl.top};
+      animation: driftExtra${pl.dir} ${pl.dur} ${pl.delay} linear infinite;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.15));
+      opacity:0.55;
+    `;
+    a.textContent = '✈️';
+    alayer.appendChild(a);
+  });
+
+  // Extra CSS for small planes
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes driftExtra1 {
+      0%   { left: -60px; opacity:0; }
+      5%   { opacity:0.55; }
+      92%  { opacity:0.55; }
+      100% { left: 110%; opacity:0; }
+    }
+    @keyframes driftExtra-1 {
+      0%   { left: 110%; opacity:0; transform: scaleX(-1); }
+      5%   { opacity:0.55; }
+      92%  { opacity:0.55; }
+      100% { left: -60px; opacity:0; transform: scaleX(-1); }
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>
